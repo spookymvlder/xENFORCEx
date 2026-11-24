@@ -120,8 +120,9 @@ code — the CSV narrows it to the two values (`active`/`completed`) this fixtur
 between, rather than the one value every other dynamic-value-set field below is narrowed to; see why
 immediately below.
 
-**Allergy Concern Act** (`fieldId 4` = `classCode`/`moodCode` composite, `7` = `id`, `8` = `code`/
-`codeSystem` composite, `11` = `statusCode`, `12`/`13` = `effectiveTime`/`low`, `14` = the `SUBJ`
+**Allergy Concern Act** (`fieldId 4` = `classCode`/`moodCode` composite, `7` = `id`, `8` = `code`
+(single field - see the note on `code`/`codeSystem` pairs below the table), `11` = `statusCode`,
+`12`/`13` = `effectiveTime`/`low`, `14` = the `SUBJ`
 `entryRelationship` wrapping the observation below) covers CONF 1198-7469/7470/7472/7477/19158/7485/7498
 directly. 1198-19086 (dynamic `ProblemAct statusCode` value set) is the fixed-vs-dynamic simplification
 above. 1198-7504 (`low` conditionally required when `statusCode="active"`) **is** modeled as a real
@@ -134,25 +135,38 @@ flattened-to-unconditional stand-in. 1198-10085 (`high` conditionally required w
 1198-7509/14925/7915 (the `SUBJ` wrapper containing exactly one Allergy - Intolerance Observation) **is**
 the real structure this CSV builds (`fieldId 14` → `15`).
 
-**Allergy - Intolerance Observation** (`fieldId 15` = `classCode`/`moodCode` composite, `19` =
-`code`/`codeSystem` composite, `22` = `statusCode`, `23`/`24` = `effectiveTime`/`low`, `25` = `value`
-composite) covers CONF 1098-7379/7380/7382*/15947/15948/32153/19084/19085/7387/31538 directly (*`id`,
-like `templateId`, isn't modeled). The nested `participant`/`participantRole`/`playingEntity`/`code`
-structure (CONF 1098-7402…7419) is modeled as container fields down to `playingEntity`, with its own
-`code`/`codeSystem` pair a `COMPOSITE`/`CONSTITUENT` (`fieldId 31`).
+**Allergy - Intolerance Observation** (`fieldId 15` = `classCode`/`moodCode` composite, `19` = `code`
+(single field), `22` = `statusCode`, `23`/`24` = `effectiveTime`/`low`, `25` = `value` composite) covers
+CONF 1098-7379/7380/7382*/15947/15948/32153/19084/19085/7387/31538 directly (*`id`, like `templateId`,
+isn't modeled). The nested `participant`/`participantRole`/`playingEntity`/`code` structure (CONF
+1098-7402…7419) is modeled as container fields down to `playingEntity`, with its own `code` a single
+field too (`fieldId 31`).
 
-**Reaction Observation** (`fieldId 37` = `classCode`/`moodCode` composite, `40` = `id`, `41` =
-`code`/`codeSystem` composite, `44` = `statusCode`, `45`-`47` = `effectiveTime`/`low`/`high`, `48` =
-`value` composite) covers CONF 1098-7325/7326/7329/16851/31124/7328/19114 directly; 1098-7323
-(`templateId`) isn't modeled. CONF 1098-7447 (the whole Reaction Observation, i.e. `fieldId 34`'s own
-presence) and CONF 1098-7332 (`fieldId 45`'s own presence) are real `SHOULD`, not `SHALL`, rules - both
-now use `required=W` rather than `R`, so a conformant entry that simply omits a reaction (or omits its
-`effectiveTime`) is no longer wrongly rejected the way an unconditional `R` would reject it.
+**Reaction Observation** (`fieldId 37` = `classCode`/`moodCode` composite, `40` = `id`, `41` = `code`
+(single field), `44` = `statusCode`, `45`-`47` = `effectiveTime`/`low`/`high`, `48` = `value` composite)
+covers CONF 1098-7325/7326/7329/16851/31124/7328/19114 directly; 1098-7323 (`templateId`) isn't modeled.
+CONF 1098-7447 (the whole Reaction Observation, i.e. `fieldId 34`'s own presence) and CONF 1098-7332
+(`fieldId 45`'s own presence) are real `SHOULD`, not `SHALL`, rules - both now use `required=W` rather
+than `R`, so a conformant entry that simply omits a reaction (or omits its `effectiveTime`) is no longer
+wrongly rejected the way an unconditional `R` would reject it.
 
-**Severity Observation** (`fieldId 54` = `classCode`/`moodCode` composite, `57` = `code`/`codeSystem`
-composite, `60` = `statusCode`, `61` = `value` composite) covers CONF 1098-7345/7346/19168/19169/7352/
-19115 directly; 1098-7347 (`templateId`) isn't modeled. This template genuinely has no `id` rule to skip
-(see the note above the table).
+**Severity Observation** (`fieldId 54` = `classCode`/`moodCode` composite, `57` = `code` (single field),
+`60` = `statusCode`, `61` = `value` composite) covers CONF 1098-7345/7346/19168/19169/7352/19115
+directly; 1098-7347 (`templateId`) isn't modeled. This template genuinely has no `id` rule to skip (see
+the note above the table).
+
+**`code`/`codeSystem` pairs: single field, not `COMPOSITE`/`CONSTITUENT`.** `fieldId` 8, 19, 41, and 57
+(the Concern Act's, Allergy-Intolerance Observation's, Reaction Observation's, and Severity
+Observation's own `code`) are each one `ENUMERATION` field with `isAttribute=T`/`attributeName=code`,
+not a `COMPOSITE` with a second `CONSTITUENT` independently re-reading `codeSystem`. The engine now
+reads a sibling `codeSystem` attribute off the same node automatically whenever `codeSystemId` is
+populated (see ImportSpec.txt's `codeSystemId` entry), so a field only needs its own row for that check
+when `codeSystemId` is genuinely set - true for `fieldId 19` (CONF 1098-32153 really does fix
+Allergy-Intolerance Observation's `codeSystem` to `2.16.840.1.113883.5.4`), but was never actually true
+for 8, 41, or 57: none of Concern Act's, Reaction's, or Severity's own `errors-abstract` patterns assert
+a `codeSystem` value for their `code` at all - that constraint was invented when this fixture was first
+built, not reproduced from a real rule. Those three now leave `codeSystemId` blank, matching the real
+rule set exactly instead of over-constraining it.
 
 **CONF 1098-31538/16317** (Allergy-Intolerance's `effectiveTime` must contain exactly one `low`,
 `fieldId 24`) and **CONF 1098-7333** (Reaction's `low`, `fieldId 46`) are now both `required=R`, not the

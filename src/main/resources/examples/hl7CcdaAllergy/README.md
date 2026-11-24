@@ -6,9 +6,12 @@ Intolerances Section**, not a single isolated field. This matters: a schema that
 cherry-picked element doesn't say much about whether the engine scales to a real clinical document's
 actual nesting and repetition. This one does: two complete, repeating allergy entries, each with its
 full real Allergy Concern Act → Allergy Intolerance Observation → Reaction Observation → Severity
-Observation chain, with every real multi-attribute element (`classCode`/`moodCode`, `code`/`codeSystem`,
-`typeCode`/`inversionInd`) checked via `COMPOSITE`/`CONSTITUENT` fields, not just one attribute picked
-per element. It also exercises genuine conditional-requirement logic, not just flat required/optional:
+Observation chain, with every real multi-attribute element checked properly instead of picking one
+attribute per element: `classCode`/`moodCode` and `typeCode`/`inversionInd` pairs via `COMPOSITE`/
+`CONSTITUENT` fields (two unrelated attributes, no other way to check both), and every `code`/
+`codeSystem` pair as a single field instead, since the engine auto-verifies a sibling `codeSystem`
+attribute against `codeSystemId` whenever it's set - no second row needed just to re-read it. It also
+exercises genuine conditional-requirement logic, not just flat required/optional:
 the Allergy Concern Act's `effectiveTime/low` (`fieldId 13`) is required only when its own `statusCode`
 (`fieldId 11`) equals `active` (`required=CR`, `condRequiredSourceIds=11`, `condRequiredValues=active`),
 matching the real rule at CONF 1198-7504 in
@@ -88,10 +91,13 @@ mark where a straightforward field-by-field schema stops being straightforward.
 ## Files
 
 - [`field_property_template_hl7_allergies_section.csv`](field_property_template_hl7_allergies_section.csv)
-  — the CSV schema (64 rows), anchored at `section` itself (the real document's actual top-level
+  — the CSV schema (56 rows), anchored at `section` itself (the real document's actual top-level
   element is `ClinicalDocument`, not modeled here). `entry` is `fieldRepeated=T`, covering both real
   allergy entries with one schema; every multi-attribute element is a `COMPOSITE` with `CONSTITUENT`
-  children for each attribute.
+  children for each attribute - except a plain `code`/`codeSystem` pair (`classCode`/`moodCode` and
+  `typeCode`/`inversionInd` pairs still are), which is one field instead: the engine auto-verifies a
+  sibling `codeSystem` attribute whenever `codeSystemId` is set, so no second row is needed just to
+  re-read it (see `reference/schematron_rules_allergy_observation.md`'s note on this).
 - [`condensedHl7AllergiesSection.xml`](condensedHl7AllergiesSection.xml) — the real excerpt above.
 - [`sampleCodeSystem_2.16.840.1.113883.6.96.json`](sampleCodeSystem_2.16.840.1.113883.6.96.json) /
   [`sampleCodeSystem_2.16.840.1.113883.6.88.json`](sampleCodeSystem_2.16.840.1.113883.6.88.json) — real,
