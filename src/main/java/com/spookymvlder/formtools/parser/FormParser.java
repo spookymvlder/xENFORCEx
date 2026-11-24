@@ -252,7 +252,6 @@ public class FormParser {
 
             FormField field;
 
-            // TODO ensure that FieldProperty is converted to enum during processing.
             GroupingType fieldType = prop.getRelation().getGroupingType();
             switch (fieldType) {
                 case CONTAINER: {
