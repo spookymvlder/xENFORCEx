@@ -8,7 +8,11 @@ actual nesting and repetition. This one does: two complete, repeating allergy en
 full real Allergy Concern Act → Allergy Intolerance Observation → Reaction Observation → Severity
 Observation chain, with every real multi-attribute element (`classCode`/`moodCode`, `code`/`codeSystem`,
 `typeCode`/`inversionInd`) checked via `COMPOSITE`/`CONSTITUENT` fields, not just one attribute picked
-per element.
+per element. It also exercises genuine conditional-requirement logic, not just flat required/optional:
+the Allergy Concern Act's `effectiveTime/low` (`fieldId 13`) is required only when its own `statusCode`
+(`fieldId 11`) equals `active` (`required=CR`, `condRequiredSourceIds=11`, `condRequiredValues=active`),
+matching the real rule at CONF 1198-7504 in
+[`reference/schematron_rules_allergy_observation.md`](reference/schematron_rules_allergy_observation.md).
 
 ## Source and attribution
 
