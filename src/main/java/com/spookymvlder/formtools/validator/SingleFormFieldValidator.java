@@ -45,7 +45,7 @@ public class SingleFormFieldValidator {
         if (StringUtils.isNullOrEmpty(value)) {
             return;
         }
-        validateValueAgainstProperty(value, property);
+        validateValueAgainstProperty(data, property);
     }
 
     /**
@@ -64,13 +64,16 @@ public class SingleFormFieldValidator {
             if (StringUtils.isNullOrEmpty(value)) {
                 continue;
             }
-            validateValueAgainstProperty(value, constituent);
+            validateValueAgainstProperty(data, constituent);
         }
     }
 
-    private static void validateValueAgainstProperty(String value, FieldProperty property) {
+    private static void validateValueAgainstProperty(FieldData data, FieldProperty property) {
+        String value = data.getValue();
         FieldValueRestriction restriction = property.getValueRestriction();
         FieldDataType dataType = restriction.getDataType();
+
+        validateCodeSystemAttribute(data, property);
 
         if (dataType != null) {
             if (dataType.isNumeric()) {
@@ -113,6 +116,34 @@ public class SingleFormFieldValidator {
         // references and case-insensitive matches before reporting a value it could not canonicalize.
         // Re-checking here only produced a second message for the same problem, with less detail.
         validateRegex(value, property);
+    }
+
+    /**
+     * Independent of dataType, and only meaningful when this field reads its own value from an XML
+     * attribute (isAttribute=T): if codeSystemId is populated, the engine also reads a sibling
+     * "codeSystem" attribute off the SAME node (captured by FormParser alongside the field's own
+     * value) and requires it to equal codeSystemId exactly. Lets a schema express a coded
+     * attribute's real code+codeSystem pairing - the single most common composite shape in this
+     * codebase's own HL7 example - as one field instead of a COMPOSITE plus a second CONSTITUENT
+     * whose only job was independently re-reading "codeSystem". A field with no codeSystemId set
+     * (the common case) is untouched; this never fires for one.
+     */
+    private static void validateCodeSystemAttribute(FieldData data, FieldProperty property) {
+        if (!property.getValueRestriction().getAttribute()) {
+            return;
+        }
+        String expected = property.getCodeSpec().getCodeSystemId();
+        if (StringUtils.isNullOrEmpty(expected)) {
+            return;
+        }
+        String actual = data.getCodeSystemAttributeValue();
+        if (!expected.equals(actual)) {
+            errors.addToCurrentLog(new ErrorEntry(ErrorSource.FORM_EXTRACT_VALIDATION,
+                    "FieldProperty " + property.getFieldId() + "'s codeSystem attribute ('"
+                            + (StringUtils.isNullOrEmpty(actual) ? "(absent)" : actual)
+                            + "') does not match its declared codeSystemId ('" + expected + "').",
+                    ErrorSeverity.ERROR));
+        }
     }
 
     private static void validateOrderedValue(String value, FieldProperty property, String formatHint) {

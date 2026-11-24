@@ -82,6 +82,17 @@ codeSystemId (String, Required if "dataType" == CODED_VALUE) - The code system t
     to (e.g. a SNOMED CT OID). Also the key a CODED_VALUE field uses to look up an imported code system
     from Code Systems (see CODED VALUE below) - without it, "enforce against an imported list" has
     nothing to look up, so it's required whenever dataType is CODED_VALUE, open or closed.
+    -Independent of dataType: when isAttribute is also T, populating codeSystemId makes the engine
+     automatically read a sibling "codeSystem" attribute off the SAME node this field's own value came
+     from (the universal HL7/CDA attribute name for this pairing) and require it to equal codeSystemId
+     exactly - not just at CSV-import time, at document-validation time, against the real document.
+     A field that reads its own value from element text rather than an attribute has no sibling
+     attribute to check, so this never applies to one. This is what lets a schema express a real
+     code+codeSystem attribute pair - the most common COMPOSITE shape in this project's own examples -
+     as a single field when no other attribute on the same element needs its own check, instead of a
+     COMPOSITE plus a CONSTITUENT whose only job was independently re-reading "codeSystem". Leaving
+     codeSystemId blank (the common case for any field whose codeSystem genuinely isn't constrained)
+     skips this check entirely; it is never required outside of CODED_VALUE.
 codeSystemVersion (String, Optional) - The version of the code system to expect.
 codeSystemCode (String[], Valid only when "dataType" == CODED_VALUE) - The field's own code
     constraint: a comma-delimited list of tokens, checked unconditionally whenever populated,
