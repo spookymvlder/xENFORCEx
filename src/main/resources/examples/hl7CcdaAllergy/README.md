@@ -37,14 +37,16 @@ times over), not because they're out of reach.
 ## Why there's an XSD and Schematron here too
 
 A CSV schema that only checks itself against is making a claim nobody can verify. The base CDA XSD
-leaves almost everything about an act or observation optional (see `reference/`'s XSD excerpt, which
-covers both the `Act` and `Observation` generic types this fixture's four templates are declared
-against); the real conformance rules — fixed codes, required cardinalities, nested structure — live
-entirely in HL7's Schematron instead (`reference/`'s rules file). The CSV schema here maps onto those
-real rules for **all four** templates this fixture covers (Allergy Concern Act, Allergy - Intolerance
-Observation, Reaction Observation, Severity Observation): of their real rules combined, all but the four
-bound to an external, dynamic value set (SNOMED CT / RxNorm, plus one HL7-internal dynamic status-code
-value set on the Concern Act — all too large or too open-ended to enumerate in a CSV) have a direct CSV
+leaves almost everything about a section, act, or observation optional (see `reference/`'s XSD excerpt,
+which covers the `Act` and `Observation` generic types four of this fixture's five templates are
+declared against — the section-level type isn't excerpted there); the real conformance rules — fixed
+codes, required cardinalities, nested structure — live entirely in HL7's Schematron instead
+(`reference/`'s rules file). The CSV schema here maps onto those real rules for **all five** templates
+this fixture covers (the Allergies and Adverse Reactions Section itself, plus Allergy Concern Act,
+Allergy - Intolerance Observation, Reaction Observation, Severity Observation): of their real rules
+combined, all but the four bound to an external, dynamic value set (SNOMED CT / RxNorm, plus one
+HL7-internal dynamic status-code value set on the Concern Act — all too large or too open-ended to
+enumerate in a CSV) have a direct CSV
 equivalent. See
 [`reference/schematron_rules_allergy_observation.md`](reference/schematron_rules_allergy_observation.md)
 for the full, per-template rule-by-rule comparison.

@@ -11,22 +11,63 @@ all verifiable against the source. **To read HL7's own original wording, see the
 - Source: [HL7/CDA-ccda-2.1](https://github.com/HL7/CDA-ccda-2.1), `validation/Consolidated CDA
   Templates for Clinical Notes (US Realm) DSTU R2.1.sch`
 
-This fixture's CSV schema models all four templates chained in a real Allergies section entry, so all
-four real patterns are covered below, not just one:
+This fixture's CSV schema models the whole Allergies section - the section wrapper itself plus all four
+entry-level templates chained inside it - so all five real patterns are covered below, not just the
+entry-level four:
 
 | Template | Pattern | Root OID | Extension |
 |---|---|---|---|
+| Allergies and Adverse Reactions Section (entries required) (V3) | `p-urn-hl7ii-2.16.840.1.113883.10.20.22.2.6.1-2015-08-01-errors` | `2.16.840.1.113883.10.20.22.2.6.1` | `2015-08-01` |
 | Allergy Concern Act | `p-urn-hl7ii-2.16.840.1.113883.10.20.22.4.30-2015-08-01-errors` | `2.16.840.1.113883.10.20.22.4.30` | `2015-08-01` |
 | Allergy - Intolerance Observation (V2) | `p-urn-hl7ii-2.16.840.1.113883.10.20.22.4.7-2014-06-09-errors` | `2.16.840.1.113883.10.20.22.4.7` | `2014-06-09` |
 | Reaction Observation | `p-urn-hl7ii-2.16.840.1.113883.10.20.22.4.9-2014-06-09-errors` | `2.16.840.1.113883.10.20.22.4.9` | `2014-06-09` |
 | Severity Observation | `p-urn-hl7ii-2.16.840.1.113883.10.20.22.4.8-2014-06-09-errors` | `2.16.840.1.113883.10.20.22.4.8` | `2014-06-09` |
 
-Each pattern's rules are what the real `<act>`/`<observation>` element must satisfy to conform to that
-template — i.e. everything the [generic XSD type](xsd_excerpt_POCD_MT000040_Observation.xsd) (`Act` for
-the Concern Act, `Observation` for the other three) leaves optional or unconstrained, that the
-Schematron pins down instead. Each pattern below is also split into an `-errors-abstract` rule (the
-substantive asserts, reused by other templates that extend this one) and the concrete rule that adds the
-`templateId` check itself — restated together here as one table per template.
+Each pattern's rules are what the real `<section>`/`<act>`/`<observation>` element must satisfy to
+conform to that template — i.e. everything the [generic XSD type](xsd_excerpt_POCD_MT000040_Observation.xsd)
+(`Act` for the Concern Act, `Observation` for the other three; the section-level XSD type isn't excerpted
+there) leaves optional or unconstrained, that the Schematron pins down instead. Each pattern below is
+also split into an `-errors-abstract` rule (the substantive asserts, reused by other templates that
+extend this one) and the concrete rule that adds the `templateId` check itself — restated together here
+as one table per template.
+
+## Allergies and Adverse Reactions Section (entries required) (V3)
+
+Template `2.16.840.1.113883.10.20.22.2.6.1`, extension `2015-08-01`. This is the section-level wrapper
+this fixture is anchored at (`fieldId 0`) — not one of the four entry-level templates above, the
+container they all chain inside. Extends a more general base pattern (`2.16.840.1.113883.10.20.22.2.6`,
+same extension - the "entries optional" variant of this same section) via `sch:extends`, same pattern
+as Allergy - Intolerance Observation extending Problem Observation.
+
+| CONF | Rule (restated) | Real XPath `test` |
+|---|---|---|
+| 1198-7800 / 10378 / 32544 (base pattern) | Exactly one `templateId` with `root` = `2.16.840.1.113883.10.20.22.2.6` and `extension` = `2015-08-01` | `count(cda:templateId[@root='2.16.840.1.113883.10.20.22.2.6'][@extension='2015-08-01'])=1` |
+| 1198-7527 / 10379 / 32545 | Exactly one `templateId` with `root` = `2.16.840.1.113883.10.20.22.2.6.1` and `extension` = `2015-08-01` | `count(cda:templateId[@root='2.16.840.1.113883.10.20.22.2.6.1'][@extension='2015-08-01'])=1` |
+| 1198-15345 (base) / 15349 | Exactly one `code` element | `count(cda:code)=1` |
+| 1198-15346 (base) / 15350 | That `code`'s own `@code` must equal `48765-2` (Allergies, adverse reactions, alerts) | `cda:code[@code='48765-2']` |
+| 1198-7802 (base) / 7534 | Exactly one `title` | `count(cda:title)=1` |
+| 1198-7803 (base) / 7530 | Exactly one `text` | `count(cda:text)=1` |
+| 1198-7531 / 15446 | If no `nullFlavor` on the section itself: at least one `entry`, such that it contains exactly one Allergy Concern Act (V3) | `((count(@nullFlavor)=1) or (count(cda:entry[count(cda:act[cda:templateId[@root='2.16.840.1.113883.10.20.22.4.30'][@extension='2015-08-01']])=1]) > 0)) and (not((count(@nullFlavor)=1) and (count(cda:entry) > 0)))` |
+
+Warnings-tier (both patterns combined): CONF 1198-7804/15444 - `SHOULD` contain zero or more `entry`
+elements each wrapping an Allergy Concern Act - superseded at the "entries required" level by the SHALL
+above, same overriding relationship as Reaction Observation's own SHALL rules over Problem Observation's
+SHOULD ones.
+
+### How this maps
+
+`fieldId 1` = `code` (fixed `48765-2`, matches CONF 1198-15345/15346/15349/15350 exactly) and `fieldId 2`
+= `title` (CONF 1198-7802/7534) are both modeled. `fieldId 3` = `entry` (`fieldRepeated=T`,
+`minOccurs=2`/`maxOccurs=2`) is a real, legitimate instance of CONF 1198-7531's "at least one" - this
+fixture's actual document always has exactly two, which is why `minOccurs`/`maxOccurs` were narrowed to
+2 specifically rather than left open-ended, the same kind of narrowing-to-what's-actually-used already
+applied to the dynamic coded values elsewhere in this fixture. `templateId` (CONF 1198-7800/7527, base
+and entries-required) isn't modeled, consistent with every other `templateId` in this fixture. `text`
+(CONF 1198-7803/7530) isn't modeled either - deliberately trimmed along with the human-readable table it
+would hold (see the file header comment in `../condensedHl7AllergiesSection.xml` and the main
+`../README.md`). The `nullFlavor`-on-the-section-itself branch of CONF 1198-7531 (a section can skip
+`entry` entirely if it carries its own `nullFlavor`) isn't modeled - this fixture's own section is never
+null, so this branch is never exercised either way.
 
 ## Allergy Concern Act
 
