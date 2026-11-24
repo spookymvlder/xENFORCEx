@@ -10,9 +10,9 @@ fieldId,fieldName,namespaceUri,displayName,displayOrder,parentId,hierarchyLevel,
 8,code,,actCode,,4,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
 9,actCode_a1,,actCodeCode,,8,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,CONC,,,T,code,,,,Constituent
 10,actCode_a2,,actCodeSystem,,8,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.5.6,,,T,codeSystem,,,,Constituent
-11,statusCode,,,,4,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,active,,,T,code,,,,
+11,statusCode,,,,4,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,active|completed,,,T,code,,,,
 12,effectiveTime,,,,4,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Container
-13,low,,,,12,,,T,,F,,,,,,RE,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
+13,low,,,,12,,,T,,F,,,,,,CR,11,active,,,,,,,STRING,,,,,,,,,,T,value,,,,
 14,entryRelationship,,,,4,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,SUBJ,,,T,typeCode,,,,
 15,observation,,obsId,,14,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
 16,obsId_a1,,obsIdCode,,15,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,OBS,,,T,classCode,,,,Constituent

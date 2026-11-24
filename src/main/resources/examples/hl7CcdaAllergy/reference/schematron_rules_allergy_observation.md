@@ -116,17 +116,23 @@ reproduces most of the rules above directly, across all four templates. The recu
 with two `CONSTITUENT` attribute fields (fixed-value `ENUMERATION` on each), rather than one row per
 attribute. `statusCode` stays a plain `ENUMERATION` attribute (only one attribute worth checking) except
 on the Allergy Concern Act, where the real rule binds it to a *dynamic* value set rather than a fixed
-code — the CSV fixes it to the one value (`active`) actually used in this fixture, narrower than the
-real rule, same simplification applied to every other dynamic-value-set field below.
+code — the CSV narrows it to the two values (`active`/`completed`) this fixture actually distinguishes
+between, rather than the one value every other dynamic-value-set field below is narrowed to; see why
+immediately below.
 
 **Allergy Concern Act** (`fieldId 4` = `classCode`/`moodCode` composite, `7` = `id`, `8` = `code`/
 `codeSystem` composite, `11` = `statusCode`, `12`/`13` = `effectiveTime`/`low`, `14` = the `SUBJ`
 `entryRelationship` wrapping the observation below) covers CONF 1198-7469/7470/7472/7477/19158/7485/7498
 directly. 1198-19086 (dynamic `ProblemAct statusCode` value set) is the fixed-vs-dynamic simplification
-above. 1198-7504/10085 (conditional `low`/`high` on `statusCode`) aren't modeled as a conditional — `low`
-is unconditionally `RE` instead. 1198-7471 (`templateId`) isn't modeled (dropped with every `templateId`
-in this fixture — see `../README.md`). 1198-7509/14925/7915 (the `SUBJ` wrapper containing exactly one
-Allergy - Intolerance Observation) **is** the real structure this CSV builds (`fieldId 14` → `15`).
+above. 1198-7504 (`low` conditionally required when `statusCode="active"`) **is** modeled as a real
+conditional: `fieldId 13`'s `required` is `CR`, keyed off `fieldId 11` (`statusCode`) equaling `active` —
+this is the one genuinely conditional-requirement rule demonstrated anywhere in this fixture, not a
+flattened-to-unconditional stand-in. 1198-10085 (`high` conditionally required when `statusCode=
+"completed"`) is **not** modeled, since this fixture has no `high` field under the Concern Act's
+`effectiveTime` at all (only `low`) — adding one was out of scope for this change. 1198-7471
+(`templateId`) isn't modeled (dropped with every `templateId` in this fixture — see `../README.md`).
+1198-7509/14925/7915 (the `SUBJ` wrapper containing exactly one Allergy - Intolerance Observation) **is**
+the real structure this CSV builds (`fieldId 14` → `15`).
 
 **Allergy - Intolerance Observation** (`fieldId 15` = `classCode`/`moodCode` composite, `19` =
 `code`/`codeSystem` composite, `22` = `statusCode`, `23`/`24` = `effectiveTime`/`low`, `25` = `value`
