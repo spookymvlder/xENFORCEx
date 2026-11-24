@@ -33,7 +33,7 @@ fieldId,fieldName,namespaceUri,displayName,displayOrder,parentId,hierarchyLevel,
 31,code,,substCode,,30,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
 32,substCode_a1,,substCodeCode,,31,,,T,,F,,,,,,R,,,,RxNorm,2.16.840.1.113883.6.88,,"70618,2670",,CODED_VALUE,,,,,,,,,,T,code,,,,Constituent
 33,substCode_a2,,substCodeSystem,,31,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.6.88,,,T,codeSystem,,,,Constituent
-34,entryRelationship,,reactWrap,,15,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
+34,entryRelationship,,reactWrap,,15,,,T,,F,,,,,,W,,,,,,,,,,,,,,,,,,,,,,,,Composite
 35,reactWrap_a1,,reactWrapCode,,34,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,MFST,,,T,typeCode,,,,Constituent
 36,reactWrap_a2,,reactWrapSystem,,34,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,true,,,T,inversionInd,,,,Constituent
 37,observation,,reactId,,34,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
@@ -44,7 +44,7 @@ fieldId,fieldName,namespaceUri,displayName,displayOrder,parentId,hierarchyLevel,
 42,reactCode_a1,,reactCodeCode,,41,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,ASSERTION,,,T,code,,,,Constituent
 43,reactCode_a2,,reactCodeSystem,,41,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.5.4,,,T,codeSystem,,,,Constituent
 44,statusCode,,,,37,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,completed,,,T,code,,,,
-45,effectiveTime,,,,37,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Container
+45,effectiveTime,,,,37,,,T,,F,,,,,,W,,,,,,,,,,,,,,,,,,,,,,,,Container
 46,low,,,,45,,,T,,F,,,,,,RE,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
 47,high,,,,45,,,T,,F,,,,,,O,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
 48,value,,reactValue,,37,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite

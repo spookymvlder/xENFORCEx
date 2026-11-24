@@ -144,7 +144,10 @@ structure (CONF 1098-7402…7419) is modeled as container fields down to `playin
 **Reaction Observation** (`fieldId 37` = `classCode`/`moodCode` composite, `40` = `id`, `41` =
 `code`/`codeSystem` composite, `44` = `statusCode`, `45`-`47` = `effectiveTime`/`low`/`high`, `48` =
 `value` composite) covers CONF 1098-7325/7326/7329/16851/31124/7328/19114 directly; 1098-7323
-(`templateId`) isn't modeled.
+(`templateId`) isn't modeled. CONF 1098-7447 (the whole Reaction Observation, i.e. `fieldId 34`'s own
+presence) and CONF 1098-7332 (`fieldId 45`'s own presence) are real `SHOULD`, not `SHALL`, rules - both
+now use `required=W` rather than `R`, so a conformant entry that simply omits a reaction (or omits its
+`effectiveTime`) is no longer wrongly rejected the way an unconditional `R` would reject it.
 
 **Severity Observation** (`fieldId 54` = `classCode`/`moodCode` composite, `57` = `code`/`codeSystem`
 composite, `60` = `statusCode`, `61` = `value` composite) covers CONF 1098-7345/7346/19168/19169/7352/

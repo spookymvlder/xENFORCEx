@@ -62,6 +62,9 @@ required (Usage code, Optional) - Whether the field must be present, and if pres
     -RE Required, may be empty. Must be present, but the value may be empty.
     -CR Conditionally required and populated. Resolves to R when the condition matches, otherwise O.
     -CE Conditionally required, may be empty. Resolves to RE when the condition matches, otherwise O.
+    -W  Recommended and populated. SHOULD be present and carry a non-empty value, matching a SHOULD
+        (not SHALL) rule in a source like HL7 Schematron - missing or empty is logged as a WARNING,
+        not an ERROR, so a document that omits a merely-recommended field is not treated as invalid.
     -O  Optional. No constraint on presence or value.
     A required field is only reported as missing when its parent is present in the document; an absent subtree yields one error for the subtree root rather than one per descendant.
 condRequiredSourceIds (String[], Required if "required" == CR or CE) - Indicates the fieldIds of the source fields that should be referenced to determine if this field is conditionally required. Field Ids should be comma-delimited.
