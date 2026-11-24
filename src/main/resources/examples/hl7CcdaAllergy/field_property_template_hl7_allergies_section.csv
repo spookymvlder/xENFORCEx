@@ -23,7 +23,7 @@ fieldId,fieldName,namespaceUri,displayName,displayOrder,parentId,hierarchyLevel,
 21,obsCode_a2,,obsCodeSystem,,19,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.5.4,,,T,codeSystem,,,,Constituent
 22,statusCode,,,,15,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,completed,,,T,code,,,,
 23,effectiveTime,,,,15,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Container
-24,low,,,,23,,,T,,F,,,,,,RE,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
+24,low,,,,23,,,T,,F,,,,,,R,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
 25,value,,obsValue,,15,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
 26,obsValue_a1,,obsValueCode,,25,,,T,,F,,,,,,R,,,,SNOMEDCT,2.16.840.1.113883.6.96,,,,CODED_VALUE,,,,,,,,,,T,code,,,,Constituent
 27,obsValue_a2,,obsValueSystem,,25,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.6.96,,,T,codeSystem,,,,Constituent
@@ -45,7 +45,7 @@ fieldId,fieldName,namespaceUri,displayName,displayOrder,parentId,hierarchyLevel,
 43,reactCode_a2,,reactCodeSystem,,41,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,2.16.840.1.113883.5.4,,,T,codeSystem,,,,Constituent
 44,statusCode,,,,37,,,T,,F,,,,,,R,,,,,,,,,ENUMERATION,,,,,,,completed,,,T,code,,,,
 45,effectiveTime,,,,37,,,T,,F,,,,,,W,,,,,,,,,,,,,,,,,,,,,,,,Container
-46,low,,,,45,,,T,,F,,,,,,RE,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
+46,low,,,,45,,,T,,F,,,,,,R,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
 47,high,,,,45,,,T,,F,,,,,,O,,,,,,,,,STRING,,,,,,,,,,T,value,,,,
 48,value,,reactValue,,37,,,T,,F,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,Composite
 49,reactValue_a1,,reactValueCode,,48,,,T,,F,,,,,,R,,,,SNOMEDCT,2.16.840.1.113883.6.96,,,,CODED_VALUE,,,,,,,,,,T,code,,,,Constituent

@@ -154,6 +154,14 @@ composite, `60` = `statusCode`, `61` = `value` composite) covers CONF 1098-7345/
 19115 directly; 1098-7347 (`templateId`) isn't modeled. This template genuinely has no `id` rule to skip
 (see the note above the table).
 
+**CONF 1098-31538/16317** (Allergy-Intolerance's `effectiveTime` must contain exactly one `low`,
+`fieldId 24`) and **CONF 1098-7333** (Reaction's `low`, `fieldId 46`) are now both `required=R`, not the
+`RE` they were modeled as before nullFlavor support existed. The real document's second entry uses
+`<low nullFlavor="UNK"/>` for both — a blank value, but a formally, legitimately null one, which `R`
+with nullFlavor support correctly accepts (see NULLFLAVOR in `ImportSpec.txt`) while still rejecting a
+`low` that's blank with no `nullFlavor` at all. `RE` previously accepted *any* blank value, nullFlavor
+or not - a real-but-coarser constraint than what the document's own data actually demonstrates.
+
 The four coded values each pattern binds to a dynamic external value set — allergy `value`'s code at
 `fieldId 26`/SNOMED, `playingEntity/code`'s substance code at `fieldId 32`/RxNorm, reaction `value`'s
 code at `fieldId 49`/SNOMED, severity `value`'s code at `fieldId 62`/SNOMED — are each the `CODED_VALUE`

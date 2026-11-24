@@ -212,7 +212,9 @@ public class ValidateFormExtract {
         }
 
         FieldData data = composite.getConstituent(constituentProperty.getIdentity().getDisplayName());
-        if (data == null || StringUtils.isNullOrEmpty(data.getValue())) {
+        boolean populated = data != null
+                && (!StringUtils.isNullOrEmpty(data.getValue()) || data.hasNullFlavor());
+        if (!populated) {
             ErrorSeverity severity = usage.violationIsWarning() ? ErrorSeverity.WARNING : ErrorSeverity.ERROR;
             errors.addToCurrentLog(new ErrorEntry(ErrorSource.FORM_EXTRACT_VALIDATION,
                     "FieldProperty " + constituentProperty.getFieldId() + " is required and must be populated, " +
