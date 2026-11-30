@@ -12,8 +12,8 @@ attribute per element: `classCode`/`moodCode` and `typeCode`/`inversionInd` pair
 `codeSystem` pair as a single field instead, since the engine auto-verifies a sibling `codeSystem`
 attribute against `codeSystemId` whenever it's set - no second row needed just to re-read it. It also
 exercises genuine conditional-requirement logic, not just flat required/optional:
-the Allergy Concern Act's `effectiveTime/low` (`fieldId 13`) is required only when its own `statusCode`
-(`fieldId 11`) equals `active` (`required=CR`, `condRequiredSourceIds=11`, `condRequiredValues=active`),
+the Allergy Concern Act's `effectiveTime/low` (`fieldId 11`) is required only when its own `statusCode`
+(`fieldId 9`) equals `active` (`required=CR`, `condRequiredSourceIds=9`, `condRequiredValues=active`),
 matching the real rule at CONF 1198-7504 in
 [`reference/schematron_rules_allergy_observation.md`](reference/schematron_rules_allergy_observation.md).
 
@@ -126,14 +126,14 @@ that file is a reading excerpt only (see its own header comment) and will fail t
 deliberately leaves every referenced type (`NullFlavor`, `CS`, `II`, ...) undefined.
 
 **Validate schema only** and **Review** both pass cleanly as shipped, across both repeating entries.
-The three `value` constituents (allergy type, reaction, severity - fieldIds `26`, `49`, `62`) are
+The three `value` constituents (allergy type, reaction, severity - fieldIds `22`, `43`, `54`) are
 `CODED_VALUE` in open mode (identity + presence only — real external vocabularies like SNOMED CT are
-far too large to enumerate in a CSV). The RxNorm substance `code` constituent (fieldId `32`) instead
+far too large to enumerate in a CSV). The RxNorm substance `code` constituent (fieldId `28`) instead
 uses `codeSystemCode="70618,2670"`, a schema-declared literal list covering exactly the two real
 substances in this document — no import needed.
 
 To see full membership enforcement instead: copy both `sampleCodeSystem_*.json` files into
 `codesystems/` (named by their `codeSystemId`, e.g. `codesystems/2.16.840.1.113883.6.96.json`), set
-`codeSystemEnforceValues=T` on fieldIds `26`, `32`, `49`, and `62`, and re-run Review — it validates
+`codeSystemEnforceValues=T` on fieldIds `22`, `28`, `43`, and `54`, and re-run Review — it validates
 cleanly against the real codes in those files (across *both* entries' different real codes), and fails
 with a clear message if you change any value to a real code that isn't in the imported list.

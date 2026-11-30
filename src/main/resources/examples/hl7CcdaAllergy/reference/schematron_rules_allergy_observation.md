@@ -162,47 +162,47 @@ between, rather than the one value every other dynamic-value-set field below is 
 immediately below.
 
 **Allergy Concern Act** (`fieldId 4` = `classCode`/`moodCode` composite, `7` = `id`, `8` = `code`
-(single field - see the note on `code`/`codeSystem` pairs below the table), `11` = `statusCode`,
-`12`/`13` = `effectiveTime`/`low`, `14` = the `SUBJ`
+(single field - see the note on `code`/`codeSystem` pairs below the table), `9` = `statusCode`,
+`10`/`11` = `effectiveTime`/`low`, `12` = the `SUBJ`
 `entryRelationship` wrapping the observation below) covers CONF 1198-7469/7470/7472/7477/19158/7485/7498
 directly. 1198-19086 (dynamic `ProblemAct statusCode` value set) is the fixed-vs-dynamic simplification
 above. 1198-7504 (`low` conditionally required when `statusCode="active"`) **is** modeled as a real
-conditional: `fieldId 13`'s `required` is `CR`, keyed off `fieldId 11` (`statusCode`) equaling `active` —
+conditional: `fieldId 11`'s `required` is `CR`, keyed off `fieldId 9` (`statusCode`) equaling `active` —
 this is the one genuinely conditional-requirement rule demonstrated anywhere in this fixture, not a
 flattened-to-unconditional stand-in. 1198-10085 (`high` conditionally required when `statusCode=
 "completed"`) is **not** modeled, since this fixture has no `high` field under the Concern Act's
 `effectiveTime` at all (only `low`) — adding one was out of scope for this change. 1198-7471
 (`templateId`) isn't modeled (dropped with every `templateId` in this fixture — see `../README.md`).
 1198-7509/14925/7915 (the `SUBJ` wrapper containing exactly one Allergy - Intolerance Observation) **is**
-the real structure this CSV builds (`fieldId 14` → `15`).
+the real structure this CSV builds (`fieldId 12` → `13`).
 
-**Allergy - Intolerance Observation** (`fieldId 15` = `classCode`/`moodCode` composite, `19` = `code`
-(single field), `22` = `statusCode`, `23`/`24` = `effectiveTime`/`low`, `25` = `value` composite) covers
+**Allergy - Intolerance Observation** (`fieldId 13` = `classCode`/`moodCode` composite, `17` = `code`
+(single field), `18` = `statusCode`, `19`/`20` = `effectiveTime`/`low`, `21` = `value` composite) covers
 CONF 1098-7379/7380/7382*/15947/15948/32153/19084/19085/7387/31538 directly (*`id`, like `templateId`,
 isn't modeled). The nested `participant`/`participantRole`/`playingEntity`/`code` structure (CONF
 1098-7402…7419) is modeled as container fields down to `playingEntity`, with its own `code` a single
-field too (`fieldId 31`).
+field too (`fieldId 27`).
 
-**Reaction Observation** (`fieldId 37` = `classCode`/`moodCode` composite, `40` = `id`, `41` = `code`
-(single field), `44` = `statusCode`, `45`-`47` = `effectiveTime`/`low`/`high`, `48` = `value` composite)
+**Reaction Observation** (`fieldId 33` = `classCode`/`moodCode` composite, `36` = `id`, `37` = `code`
+(single field), `38` = `statusCode`, `39`-`41` = `effectiveTime`/`low`/`high`, `42` = `value` composite)
 covers CONF 1098-7325/7326/7329/16851/31124/7328/19114 directly; 1098-7323 (`templateId`) isn't modeled.
-CONF 1098-7447 (the whole Reaction Observation, i.e. `fieldId 34`'s own presence) and CONF 1098-7332
-(`fieldId 45`'s own presence) are real `SHOULD`, not `SHALL`, rules - both now use `required=W` rather
+CONF 1098-7447 (the whole Reaction Observation, i.e. `fieldId 30`'s own presence) and CONF 1098-7332
+(`fieldId 39`'s own presence) are real `SHOULD`, not `SHALL`, rules - both now use `required=W` rather
 than `R`, so a conformant entry that simply omits a reaction (or omits its `effectiveTime`) is no longer
 wrongly rejected the way an unconditional `R` would reject it.
 
-**Severity Observation** (`fieldId 54` = `classCode`/`moodCode` composite, `57` = `code` (single field),
-`60` = `statusCode`, `61` = `value` composite) covers CONF 1098-7345/7346/19168/19169/7352/19115
+**Severity Observation** (`fieldId 48` = `classCode`/`moodCode` composite, `51` = `code` (single field),
+`52` = `statusCode`, `53` = `value` composite) covers CONF 1098-7345/7346/19168/19169/7352/19115
 directly; 1098-7347 (`templateId`) isn't modeled. This template genuinely has no `id` rule to skip (see
 the note above the table).
 
-**`code`/`codeSystem` pairs: single field, not `COMPOSITE`/`CONSTITUENT`.** `fieldId` 8, 19, 41, and 57
+**`code`/`codeSystem` pairs: single field, not `COMPOSITE`/`CONSTITUENT`.** `fieldId` 8, 17, 37, and 51
 (the Concern Act's, Allergy-Intolerance Observation's, Reaction Observation's, and Severity
 Observation's own `code`) are each one `ENUMERATION` field with `isAttribute=T`/`attributeName=code`,
 not a `COMPOSITE` with a second `CONSTITUENT` independently re-reading `codeSystem`. The engine now
 reads a sibling `codeSystem` attribute off the same node automatically whenever `codeSystemId` is
 populated (see ImportSpec.txt's `codeSystemId` entry), so a field only needs its own row for that check
-when `codeSystemId` is genuinely set - true for `fieldId 19` (CONF 1098-32153 really does fix
+when `codeSystemId` is genuinely set - true for `fieldId 17` (CONF 1098-32153 really does fix
 Allergy-Intolerance Observation's `codeSystem` to `2.16.840.1.113883.5.4`), but was never actually true
 for 8, 41, or 57: none of Concern Act's, Reaction's, or Severity's own `errors-abstract` patterns assert
 a `codeSystem` value for their `code` at all - that constraint was invented when this fixture was first
@@ -210,7 +210,7 @@ built, not reproduced from a real rule. Those three now leave `codeSystemId` bla
 rule set exactly instead of over-constraining it.
 
 **CONF 1098-31538/16317** (Allergy-Intolerance's `effectiveTime` must contain exactly one `low`,
-`fieldId 24`) and **CONF 1098-7333** (Reaction's `low`, `fieldId 46`) are now both `required=R`, not the
+`fieldId 20`) and **CONF 1098-7333** (Reaction's `low`, `fieldId 40`) are now both `required=R`, not the
 `RE` they were modeled as before nullFlavor support existed. The real document's second entry uses
 `<low nullFlavor="UNK"/>` for both — a blank value, but a formally, legitimately null one, which `R`
 with nullFlavor support correctly accepts (see NULLFLAVOR in `ImportSpec.txt`) while still rejecting a
@@ -218,11 +218,11 @@ with nullFlavor support correctly accepts (see NULLFLAVOR in `ImportSpec.txt`) w
 or not - a real-but-coarser constraint than what the document's own data actually demonstrates.
 
 The four coded values each pattern binds to a dynamic external value set — allergy `value`'s code at
-`fieldId 26`/SNOMED, `playingEntity/code`'s substance code at `fieldId 32`/RxNorm, reaction `value`'s
-code at `fieldId 49`/SNOMED, severity `value`'s code at `fieldId 62`/SNOMED — are each the `CODED_VALUE`
+`fieldId 22`/SNOMED, `playingEntity/code`'s substance code at `fieldId 28`/RxNorm, reaction `value`'s
+code at `fieldId 43`/SNOMED, severity `value`'s code at `fieldId 54`/SNOMED — are each the `CODED_VALUE`
 constituent of their pair — exactly the gap `CODED_VALUE` was built to close, but only partially: SNOMED
 CT and RxNorm are far too large to enumerate as a literal list in a CSV cell. The shipped schema instead
-validates those four fields in open mode (identity + presence only; `fieldId 26`, `49`, `62`) or against
-a schema-declared `codeSystemCode` constraint (`fieldId 32`), and documents (`../README.md`) how to opt
+validates those four fields in open mode (identity + presence only; `fieldId 22`, `43`, `54`) or against
+a schema-declared `codeSystemCode` constraint (`fieldId 28`), and documents (`../README.md`) how to opt
 into real membership enforcement by importing an actual code list via the engine's "Code Systems" CLI
 feature.
