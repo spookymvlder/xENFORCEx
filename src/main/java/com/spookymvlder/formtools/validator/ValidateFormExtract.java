@@ -164,18 +164,18 @@ public class ValidateFormExtract {
                     matches.add(childField);
                 }
             }
-            //TODO new error type
+            ErrorSeverity severity = usage.violationIsWarning() ? ErrorSeverity.WARNING : ErrorSeverity.ERROR;
             if (matches.isEmpty()) {
                 errors.addToCurrentLog(new ErrorEntry(ErrorSource.FORM_EXTRACT_VALIDATION,
                         "FieldProperty " + childProperty.getFieldId() + " is required, but missing from FormField " +
-                        formNode.getProperty().getFieldId() + "'s list of children.", ErrorSeverity.ERROR));
+                        formNode.getProperty().getFieldId() + "'s list of children.", severity));
             } else if (usage.requiresPopulated()) {
                 for (FormField match : matches) {
                     if (!ConditionalRequirementEvaluator.isPopulated(match)) {
                         errors.addToCurrentLog(new ErrorEntry(ErrorSource.FORM_EXTRACT_VALIDATION,
                                 "FieldProperty " + childProperty.getFieldId() + " is required and must be populated, " +
                                 "but is present-but-empty under FormField " +
-                                formNode.getProperty().getFieldId() + ".", ErrorSeverity.ERROR));
+                                formNode.getProperty().getFieldId() + ".", severity));
                     }
                 }
             }
@@ -212,11 +212,14 @@ public class ValidateFormExtract {
         }
 
         FieldData data = composite.getConstituent(constituentProperty.getIdentity().getDisplayName());
-        if (data == null || StringUtils.isNullOrEmpty(data.getValue())) {
+        boolean populated = data != null
+                && (!StringUtils.isNullOrEmpty(data.getValue()) || data.hasNullFlavor());
+        if (!populated) {
+            ErrorSeverity severity = usage.violationIsWarning() ? ErrorSeverity.WARNING : ErrorSeverity.ERROR;
             errors.addToCurrentLog(new ErrorEntry(ErrorSource.FORM_EXTRACT_VALIDATION,
                     "FieldProperty " + constituentProperty.getFieldId() + " is required and must be populated, " +
                             "but is present-but-empty under FormField " + formNode.getProperty().getFieldId() + ".",
-                    ErrorSeverity.ERROR));
+                    severity));
         }
     }
 

@@ -6,9 +6,12 @@ Intolerances Section**, not a single isolated field. This matters: a schema that
 cherry-picked element doesn't say much about whether the engine scales to a real clinical document's
 actual nesting and repetition. This one does: two complete, repeating allergy entries, each with its
 full real Allergy Concern Act → Allergy Intolerance Observation → Reaction Observation → Severity
-Observation chain, with every real multi-attribute element (`classCode`/`moodCode`, `code`/`codeSystem`,
-`typeCode`/`inversionInd`) checked via `COMPOSITE`/`CONSTITUENT` fields, not just one attribute picked
-per element. It also exercises genuine conditional-requirement logic, not just flat required/optional:
+Observation chain, with every real multi-attribute element checked properly instead of picking one
+attribute per element: `classCode`/`moodCode` and `typeCode`/`inversionInd` pairs via `COMPOSITE`/
+`CONSTITUENT` fields (two unrelated attributes, no other way to check both), and every `code`/
+`codeSystem` pair as a single field instead, since the engine auto-verifies a sibling `codeSystem`
+attribute against `codeSystemId` whenever it's set - no second row needed just to re-read it. It also
+exercises genuine conditional-requirement logic, not just flat required/optional:
 the Allergy Concern Act's `effectiveTime/low` (`fieldId 13`) is required only when its own `statusCode`
 (`fieldId 11`) equals `active` (`required=CR`, `condRequiredSourceIds=11`, `condRequiredValues=active`),
 matching the real rule at CONF 1198-7504 in
@@ -34,14 +37,16 @@ times over), not because they're out of reach.
 ## Why there's an XSD and Schematron here too
 
 A CSV schema that only checks itself against is making a claim nobody can verify. The base CDA XSD
-leaves almost everything about an act or observation optional (see `reference/`'s XSD excerpt, which
-covers both the `Act` and `Observation` generic types this fixture's four templates are declared
-against); the real conformance rules — fixed codes, required cardinalities, nested structure — live
-entirely in HL7's Schematron instead (`reference/`'s rules file). The CSV schema here maps onto those
-real rules for **all four** templates this fixture covers (Allergy Concern Act, Allergy - Intolerance
-Observation, Reaction Observation, Severity Observation): of their real rules combined, all but the four
-bound to an external, dynamic value set (SNOMED CT / RxNorm, plus one HL7-internal dynamic status-code
-value set on the Concern Act — all too large or too open-ended to enumerate in a CSV) have a direct CSV
+leaves almost everything about a section, act, or observation optional (see `reference/`'s XSD excerpt,
+which covers the `Act` and `Observation` generic types four of this fixture's five templates are
+declared against — the section-level type isn't excerpted there); the real conformance rules — fixed
+codes, required cardinalities, nested structure — live entirely in HL7's Schematron instead
+(`reference/`'s rules file). The CSV schema here maps onto those real rules for **all five** templates
+this fixture covers (the Allergies and Adverse Reactions Section itself, plus Allergy Concern Act,
+Allergy - Intolerance Observation, Reaction Observation, Severity Observation): of their real rules
+combined, all but the four bound to an external, dynamic value set (SNOMED CT / RxNorm, plus one
+HL7-internal dynamic status-code value set on the Concern Act — all too large or too open-ended to
+enumerate in a CSV) have a direct CSV
 equivalent. See
 [`reference/schematron_rules_allergy_observation.md`](reference/schematron_rules_allergy_observation.md)
 for the full, per-template rule-by-rule comparison.
@@ -88,10 +93,13 @@ mark where a straightforward field-by-field schema stops being straightforward.
 ## Files
 
 - [`field_property_template_hl7_allergies_section.csv`](field_property_template_hl7_allergies_section.csv)
-  — the CSV schema (64 rows), anchored at `section` itself (the real document's actual top-level
+  — the CSV schema (56 rows), anchored at `section` itself (the real document's actual top-level
   element is `ClinicalDocument`, not modeled here). `entry` is `fieldRepeated=T`, covering both real
   allergy entries with one schema; every multi-attribute element is a `COMPOSITE` with `CONSTITUENT`
-  children for each attribute.
+  children for each attribute - except a plain `code`/`codeSystem` pair (`classCode`/`moodCode` and
+  `typeCode`/`inversionInd` pairs still are), which is one field instead: the engine auto-verifies a
+  sibling `codeSystem` attribute whenever `codeSystemId` is set, so no second row is needed just to
+  re-read it (see `reference/schematron_rules_allergy_observation.md`'s note on this).
 - [`condensedHl7AllergiesSection.xml`](condensedHl7AllergiesSection.xml) — the real excerpt above.
 - [`sampleCodeSystem_2.16.840.1.113883.6.96.json`](sampleCodeSystem_2.16.840.1.113883.6.96.json) /
   [`sampleCodeSystem_2.16.840.1.113883.6.88.json`](sampleCodeSystem_2.16.840.1.113883.6.88.json) — real,

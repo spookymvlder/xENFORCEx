@@ -367,7 +367,9 @@ public class ConditionalRequirementEvaluator {
             if (data == null) {
                 return false;
             }
-            return !StringUtils.isNullOrEmpty(data.getValue());
+            // A blank value with a nullFlavor is a formally, legitimately null HL7 value - not an
+            // unexplained one - so it counts as populated for required/populated-ness purposes.
+            return !StringUtils.isNullOrEmpty(data.getValue()) || data.hasNullFlavor();
         }
         // Container/composite: present in tree counts as populated.
         return true;

@@ -19,7 +19,13 @@ public enum Usage {
     /** Conditionally required, may be empty. Resolves to RE when the condition matches, otherwise O. */
     CE("CE"),
     /** Optional. No constraint on presence or value. */
-    O("O");
+    O("O"),
+    /** Recommended and populated. SHOULD be present and carry a non-empty value; missing or empty is
+     * logged as a WARNING, not an ERROR - this is the gap a literal "//TODO new error type" comment in
+     * ValidateFormExtract was already flagging before this code existed. For a real-world schema whose
+     * source (e.g. HL7 Schematron) distinguishes SHALL from SHOULD, R/RE map to SHALL and W maps to
+     * SHOULD; using R for a SHOULD rule over-constrains a document that is otherwise fully conformant. */
+    W("W");
 
     private final String abbreviation;
 
@@ -43,6 +49,13 @@ public enum Usage {
     }
 
     public boolean requiresPopulated() {
-        return this == R || this == CR;
+        return this == R || this == CR || this == W;
+    }
+
+    /** Whether a violation of this Usage is reported as a WARNING rather than an ERROR. Only W today;
+     * kept as its own predicate (rather than inlining `usage == Usage.W` at each call site) so a future
+     * conditional-recommended code could opt into the same severity without duplicating that check. */
+    public boolean violationIsWarning() {
+        return this == W;
     }
 }

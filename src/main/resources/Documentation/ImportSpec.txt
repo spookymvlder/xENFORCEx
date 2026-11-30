@@ -62,8 +62,15 @@ required (Usage code, Optional) - Whether the field must be present, and if pres
     -RE Required, may be empty. Must be present, but the value may be empty.
     -CR Conditionally required and populated. Resolves to R when the condition matches, otherwise O.
     -CE Conditionally required, may be empty. Resolves to RE when the condition matches, otherwise O.
+    -W  Recommended and populated. SHOULD be present and carry a non-empty value, matching a SHOULD
+        (not SHALL) rule in a source like HL7 Schematron - missing or empty is logged as a WARNING,
+        not an ERROR, so a document that omits a merely-recommended field is not treated as invalid.
     -O  Optional. No constraint on presence or value.
     A required field is only reported as missing when its parent is present in the document; an absent subtree yields one error for the subtree root rather than one per descendant.
+    A blank value on an R/CR/W field is only reported as a populated-ness violation when the element
+    it came from has no nullFlavor attribute. A blank value WITH a nullFlavor is a formally,
+    legitimately null HL7 value (see NULLFLAVOR below), not an unexplained one, so it satisfies
+    "populated" the same way a real value would.
 condRequiredSourceIds (String[], Required if "required" == CR or CE) - Indicates the fieldIds of the source fields that should be referenced to determine if this field is conditionally required. Field Ids should be comma-delimited.
 condRequiredValues (List<String[]>, Required if "required" == CR or CE) - Which values in a source field determine that this field is necessary. If more than one source field, each value set should be piped-delimited and encased in curly braces. See CONDITION TOKEN SYNTAX below.
 condRequiredLogic (Enum [AND, OR], Required if condRequiredSourceIds indicates more than one field and those fields can be present at the same time.) - logic to connect multiple conditional requirements. AND is evaluated per instance: sources are conjoined within a single instance of their shared ancestor, and the condition fires if any such instance satisfies all of them. With exactly one source, AND and OR are equivalent and either may be left blank.
@@ -75,6 +82,17 @@ codeSystemId (String, Required if "dataType" == CODED_VALUE) - The code system t
     to (e.g. a SNOMED CT OID). Also the key a CODED_VALUE field uses to look up an imported code system
     from Code Systems (see CODED VALUE below) - without it, "enforce against an imported list" has
     nothing to look up, so it's required whenever dataType is CODED_VALUE, open or closed.
+    -Independent of dataType: when isAttribute is also T, populating codeSystemId makes the engine
+     automatically read a sibling "codeSystem" attribute off the SAME node this field's own value came
+     from (the universal HL7/CDA attribute name for this pairing) and require it to equal codeSystemId
+     exactly - not just at CSV-import time, at document-validation time, against the real document.
+     A field that reads its own value from element text rather than an attribute has no sibling
+     attribute to check, so this never applies to one. This is what lets a schema express a real
+     code+codeSystem attribute pair - the most common COMPOSITE shape in this project's own examples -
+     as a single field when no other attribute on the same element needs its own check, instead of a
+     COMPOSITE plus a CONSTITUENT whose only job was independently re-reading "codeSystem". Leaving
+     codeSystemId blank (the common case for any field whose codeSystem genuinely isn't constrained)
+     skips this check entirely; it is never required outside of CODED_VALUE.
 codeSystemVersion (String, Optional) - The version of the code system to expect.
 codeSystemCode (String[], Valid only when "dataType" == CODED_VALUE) - The field's own code
     constraint: a comma-delimited list of tokens, checked unconditionally whenever populated,
@@ -161,6 +179,18 @@ A code system's values are imported separately, from a CSV with columns:
     retirement convention as the field-property CSV's own columns. displayName is carried through for
     messages/UI only; matching is always on code alone, deliberately, since a display name can drift
     independently of its code across a vocabulary's version updates.
+
+
+NULLFLAVOR
+Every HL7 datatype carries a nullFlavor attribute as a formal "this is null, and here's why" marker
+(e.g. UNK for unknown, NA for not applicable) - a real, legitimate value in its own right, distinct
+from a field that's simply blank with no excuse. This is not a CSV column: the engine reads a
+nullFlavor attribute automatically, on whichever node a field's own value was read from, independent
+of that field's dataType or whether isAttribute is set.
+A blank value with a nullFlavor present counts as populated for every required/populated-ness check
+(R, CR, W, and a CONSTITUENT's own required column) - the same way a real value would. A blank value
+with no nullFlavor is still reported as present-but-empty, same as before this existed. This has no
+effect on RE/CE/O fields, which never required populated-ness to begin with.
 
 
 ATTRIBUTES
