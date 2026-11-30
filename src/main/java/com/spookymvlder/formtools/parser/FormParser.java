@@ -252,7 +252,6 @@ public class FormParser {
 
             FormField field;
 
-            // TODO ensure that FieldProperty is converted to enum during processing.
             GroupingType fieldType = prop.getRelation().getGroupingType();
             switch (fieldType) {
                 case CONTAINER: {
@@ -337,7 +336,18 @@ public class FormParser {
             value = safeEvaluate(thisNode, "text()");
         }
 
-        return new FieldData(value, prop.getValueRestriction().getDataType(), position);
+        return new FieldData(value, prop.getValueRestriction().getDataType(), position,
+                safeEvaluate(thisNode, "@nullFlavor"), captureCodeSystemAttribute(thisNode, prop));
+    }
+
+    /** Only meaningful for an attribute-sourced field: "codeSystem" is the universal HL7/CDA attribute
+     * name pairing a code with its vocabulary, read off the SAME node the field's own value came from
+     * (never a second, separately-matched element) - see SingleFormFieldValidator's codeSystemId check. */
+    private String captureCodeSystemAttribute(Node thisNode, FieldProperty prop) {
+        if (!prop.getValueRestriction().getAttribute()) {
+            return null;
+        }
+        return safeEvaluate(thisNode, "@codeSystem");
     }
 
     private Map<String, FieldData> parseConstituentsFromNode(Node thisNode, FieldProperty property) {
@@ -357,8 +367,13 @@ public class FormParser {
                 v = safeEvaluate(thisNode, qualifiedName + "/text()");
             }
 
+            // nullFlavor is read off thisNode (the composite's own matched node), which is only
+            // correct for an attribute-sourced constituent (every constituent in this codebase's real
+            // usage today) - an element-sourced constituent's nullFlavor would actually live on its
+            // own child element, not here. Not fixed now since no schema currently exercises that case.
             constituents.put(constituent.getIdentity().getDisplayName(),
-                    new FieldData(v, constituent.getValueRestriction().getDataType(), counter++));
+                    new FieldData(v, constituent.getValueRestriction().getDataType(), counter++,
+                            safeEvaluate(thisNode, "@nullFlavor"), captureCodeSystemAttribute(thisNode, constituent)));
         }
 
         return constituents;

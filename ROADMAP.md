@@ -194,9 +194,11 @@ remain real boundaries.
       (`checkConstituentRequired`); `SingleFormFieldValidator.validateCompositeField` validates each
       constituent against its own `FieldProperty` (the same `validateValueAgainstProperty` a
       `SimpleField` uses); `ProcessFormExtract`'s `ENUMERATION` canonicalization pass now also walks a
-      composite's constituents, not just `SimpleField`s. `hl7CcdaAllergy`'s schema uses `COMPOSITE`
+      composite's constituents, not just `SimpleField`s. `hl7CcdaAllergy`'s schema used `COMPOSITE`
       throughout as a result - every `classCode`/`moodCode` and `code`/`codeSystem` pair, not one
-      attribute picked per element.
+      attribute picked per element - until the `codeSystemId` auto-check below gave `code`/`codeSystem`
+      pairs specifically a one-field alternative; `classCode`/`moodCode` and `typeCode`/`inversionInd`
+      pairs (two unrelated attributes, not a value-plus-its-vocabulary relationship) still need it.
 - **No `templateId`-based disambiguation.** The engine matches a child by element name at a given
   parent position, with no way to say "this schema row applies only when the child's nested
   `templateId` is X." This never bites within one section's own vertical nesting (each nesting depth
@@ -211,6 +213,63 @@ remain real boundaries.
   ISO-8601-only via `TypedPredicateFactory`). Model a field holding this shape as `STRING` (optionally
   with a `regexPattern`) rather than `DATE`/`DATETIME` until/unless an HL7-TS-aware type or converter
   is added.
+
+**Audited the full real Schematron/XSD against `hl7CcdaAllergy` (2026-11-24)**, rule by rule across all
+five real patterns (errors+warnings), not just the one template a prior pass checked. Found several real
+constraints the schema either missed or over-constrained; fixed the ones with a clear, well-scoped fix:
+
+- [x] **No way to express a `SHOULD` (recommended, not required) rule.** `required` only had R/RE/CR/CE/
+      O - every real `SHOULD`-tier rule (e.g. CONF 1098-7447: a Reaction Observation under an allergy
+      entry is recommended, not mandatory) had to be flattened to either `R` (over-constrains - wrongly
+      rejects a conformant document that omits it) or `O` (under-constrains - no signal at all that it's
+      recommended). Added `Usage.W`: `requiresPopulated()` like `R`, but `violationIsWarning()` routes
+      both `ValidateFormExtract` error-emission sites to `WARNING` instead of `ERROR`. Applied to the two
+      real `SHOULD` rules the audit found (`fieldId 30`, `fieldId 39`).
+- [x] **No concept of `nullFlavor`.** Every HL7 datatype carries `nullFlavor` as a formal null-with-reason
+      marker; the engine had no way to tell a `nullFlavor`-justified blank apart from a careless one, so
+      `RE` (accepts any blank) was the only way to tolerate real data using it - a coarser constraint
+      than the data actually demonstrates. `FieldData` now captures a `nullFlavor` attribute alongside a
+      field's own value; `ConditionalRequirementEvaluator.isPopulated` and
+      `ValidateFormExtract.checkConstituentRequired` both treat a blank value with `nullFlavor` as
+      populated. Upgraded the two real fields the document exercises this on (`fieldId 20`, `fieldId 40`)
+      from `RE` to `R`.
+- [x] **`code`/`codeSystem` pairs forced into `COMPOSITE`/`CONSTITUENT` with no alternative**, even though
+      `codeSystemId` already existed for exactly this identity. Prompted by comparing against a real
+      national (Finnish Kanta) field specification, which expresses this same pairing as metadata on one
+      row. `SingleFormFieldValidator` now auto-verifies a sibling `codeSystem` attribute against
+      `codeSystemId` whenever a field is `isAttribute=T` and `codeSystemId` is populated, independent of
+      dataType - collapsing that shape to one field instead of three. Also surfaced, while applying this:
+      three of `hl7CcdaAllergy`'s four fixed `code`/`codeSystem` pairs (`fieldId` 8, 37, 51) had a
+      `codeSystemId` set that no real CONF rule actually asserts - invented when the fixture was first
+      built, not reproduced from the real pattern. Those three now leave `codeSystemId` blank; the one
+      real rule (`fieldId 17`, CONF 1098-32153) keeps it and is the one this feature actually verifies.
+- **Criticality Observation isn't modeled.** A real, separate, optional sub-template (`SHOULD`, CONF
+  1098-32910, template `2.16.840.1.113883.10.20.22.4.145`) nested under the Allergy-Intolerance
+  Observation via its own `SUBJ`/`entryRelationship` wrapper - not a trimmed-for-focus omission like
+  `author`, a genuinely separate piece of the real template family nobody had modeled yet. Deliberately
+  left out of this pass. Mechanically the same wrapper+nested-observation shape already used four times
+  over; the real source document doesn't contain one either, so adding it would be schema-only, untested
+  scaffolding unless a real instance is found (or spliced in) to validate against.
+- **A rule conditioned on an optional element's own existence has no column to attach to.** Two real
+  branch rules (CONF 1098-32912/32937: *if* an optional `SUBJ`-wrapped nested observation appears
+  directly under this observation, its `inversionInd` must be `true`) aren't representable by a required/
+  conditional-required column today, since there's no schema row for the optional element at all. Turns
+  out this is NOT a hard limitation, though: an optional `COMPOSITE` (`required=O` or `W`) with a fixed-
+  value `CONSTITUENT` works, because a constituent's required/populated check only ever runs for a
+  `CompositeField` instance that actually exists in the parsed tree - an absent optional composite
+  produces no such instance, so the constituent check simply never fires for it. Not yet verified that an
+  entirely-absent *optional* `COMPOSITE` (as opposed to a required one, or an optional plain field like
+  Reaction's `high`) actually produces no tree node at all; every composite in this codebase's test
+  history so far has been required. Worth a quick isolated fixture before relying on it.
+
+A `CodedFormat`/`CodeSystemDisplay` column (pipe-delimited C/S/N/F letters selecting one of four
+code+codeSystem+displayName XML shapes, including a single "full code" value combining codeSystem and
+code into one dotted string) was proposed and declined: it bundles two different mechanisms (reading
+multiple attributes vs. parsing one combined value apart) behind one column whose values aren't actually
+composable despite the pipe-delimited list syntax, "other terms allowed" left its scope open-ended, and
+the "full code" shape has no basis in any real CDA document seen in this project - every real example
+uses separate `code`/`codeSystem` attributes, never a combined one. The underlying need (one row for a
+real code+codeSystem pair) was real; `codeSystemId`'s auto-check above addresses it with no new column.
 
 ## Phase 4 — Design and implement program output
 

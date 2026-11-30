@@ -149,7 +149,7 @@ public class FieldPropertyConverter {
         Usage usage = Usage.valueOfAbbreviation(normalizedValue.toUpperCase());
         if (usage == null) {
             throw new IllegalArgumentException(
-                    "Invalid required usage code (expected R, RE, CR, CE, or O): " + value);
+                    "Invalid required usage code (expected R, RE, CR, CE, W, or O): " + value);
         }
         return usage;
     }
