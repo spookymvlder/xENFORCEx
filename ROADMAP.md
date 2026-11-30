@@ -224,14 +224,14 @@ constraints the schema either missed or over-constrained; fixed the ones with a 
       rejects a conformant document that omits it) or `O` (under-constrains - no signal at all that it's
       recommended). Added `Usage.W`: `requiresPopulated()` like `R`, but `violationIsWarning()` routes
       both `ValidateFormExtract` error-emission sites to `WARNING` instead of `ERROR`. Applied to the two
-      real `SHOULD` rules the audit found (`fieldId 34`, `fieldId 45`).
+      real `SHOULD` rules the audit found (`fieldId 30`, `fieldId 39`).
 - [x] **No concept of `nullFlavor`.** Every HL7 datatype carries `nullFlavor` as a formal null-with-reason
       marker; the engine had no way to tell a `nullFlavor`-justified blank apart from a careless one, so
       `RE` (accepts any blank) was the only way to tolerate real data using it - a coarser constraint
       than the data actually demonstrates. `FieldData` now captures a `nullFlavor` attribute alongside a
       field's own value; `ConditionalRequirementEvaluator.isPopulated` and
       `ValidateFormExtract.checkConstituentRequired` both treat a blank value with `nullFlavor` as
-      populated. Upgraded the two real fields the document exercises this on (`fieldId 24`, `fieldId 46`)
+      populated. Upgraded the two real fields the document exercises this on (`fieldId 20`, `fieldId 40`)
       from `RE` to `R`.
 - [x] **`code`/`codeSystem` pairs forced into `COMPOSITE`/`CONSTITUENT` with no alternative**, even though
       `codeSystemId` already existed for exactly this identity. Prompted by comparing against a real
@@ -239,10 +239,10 @@ constraints the schema either missed or over-constrained; fixed the ones with a 
       row. `SingleFormFieldValidator` now auto-verifies a sibling `codeSystem` attribute against
       `codeSystemId` whenever a field is `isAttribute=T` and `codeSystemId` is populated, independent of
       dataType - collapsing that shape to one field instead of three. Also surfaced, while applying this:
-      three of `hl7CcdaAllergy`'s four fixed `code`/`codeSystem` pairs (`fieldId` 8, 41, 57) had a
+      three of `hl7CcdaAllergy`'s four fixed `code`/`codeSystem` pairs (`fieldId` 8, 37, 51) had a
       `codeSystemId` set that no real CONF rule actually asserts - invented when the fixture was first
       built, not reproduced from the real pattern. Those three now leave `codeSystemId` blank; the one
-      real rule (`fieldId 19`, CONF 1098-32153) keeps it and is the one this feature actually verifies.
+      real rule (`fieldId 17`, CONF 1098-32153) keeps it and is the one this feature actually verifies.
 - **Criticality Observation isn't modeled.** A real, separate, optional sub-template (`SHOULD`, CONF
   1098-32910, template `2.16.840.1.113883.10.20.22.4.145`) nested under the Allergy-Intolerance
   Observation via its own `SUBJ`/`entryRelationship` wrapper - not a trimmed-for-focus omission like
