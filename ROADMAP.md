@@ -208,11 +208,12 @@ remain real boundaries.
   `<component><section>` under the same `structuredBody` parent, and the engine has no way to tell
   them apart. Scope a schema to one section (or one template) at a time, not the whole document, until
   this exists.
-- **HL7's native timestamp format isn't ISO-8601.** A real CDA `effectiveTime` value like
-  `199805011145-0800` (`yyyyMMddHHmm±zzzz`) does not parse as `DATE` or `DATETIME` (both are
-  ISO-8601-only via `TypedPredicateFactory`). Model a field holding this shape as `STRING` (optionally
-  with a `regexPattern`) rather than `DATE`/`DATETIME` until/unless an HL7-TS-aware type or converter
-  is added.
+- **Not every real-world timestamp format is ISO-8601.** A real CDA `effectiveTime` value like
+  `199805011145-0800` (`yyyyMMddHHmm±zzzz`) is one example: it does not parse as `DATE` or `DATETIME`
+  (both are ISO-8601-only via `TypedPredicateFactory`). Model a field holding this shape as `STRING`
+  (optionally with a `regexPattern`) rather than `DATE`/`DATETIME` until/unless a converter for that
+  specific non-ISO format is added - this isn't scoped as an HL7-wide feature, just a fallback for
+  whichever non-standard formats actually show up in a schema's source documents.
 
 **Audited the full real Schematron/XSD against `hl7CcdaAllergy` (2026-11-24)**, rule by rule across all
 five real patterns (errors+warnings), not just the one template a prior pass checked. Found several real
